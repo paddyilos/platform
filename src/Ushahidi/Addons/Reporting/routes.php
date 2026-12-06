@@ -9,3 +9,9 @@
 
 // Status change history. Gated by Permission::ACCESS_ANALYSIS in the controller.
 $router->get('v5/reports/status-history', 'StatusHistoryController@index')->middleware('auth:api');
+
+// Exports: queued, then downloaded with the same login. Gated by Permission::ACCESS_ANALYSIS.
+$router->post('v5/reports/exports', 'ExportController@store')->middleware('auth:api');
+$router->get('v5/reports/runs', 'ExportController@index')->middleware('auth:api');
+$router->get('v5/reports/runs/{id}', 'ExportController@show')->middleware('auth:api');
+$router->get('v5/reports/runs/{id}/download', 'ExportController@download')->middleware('auth:api');

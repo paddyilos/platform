@@ -28,8 +28,10 @@ docker exec ushahidi-mysql mariadb -uroot -proot -e "CREATE DATABASE IF NOT EXIS
 # a fresh database needs the 'Management User' role before migration 20260824000001 (see below)
 docker exec ushahidi-mysql mariadb -uroot -proot -e "INSERT IGNORE INTO ushahidi_test.roles (name, display_name, description, protected) VALUES ('Management User','Management User','test seed',0)"
 docker exec -e DB_DATABASE=ushahidi_test -e DB_HOST=mysql ushahidi-platform php bin/phinx migrate -c phinx.php
-docker exec -e DB_DATABASE=ushahidi_test -e DB_HOST=mysql ushahidi-platform bin/phpunit --no-coverage --filter <name>
+docker exec -e QUEUE_DRIVER=sync -e DB_DATABASE=ushahidi_test -e DB_HOST=mysql ushahidi-platform bin/phpunit --no-coverage --filter <name>
 ```
+
+Set `QUEUE_DRIVER=sync` on the command line: the container's own `QUEUE_DRIVER=redis` wins over `phpunit.xml.dist`, and queued exports would otherwise wait for a worker. Add `-e REPORTING_TEST_ROOT_PASSWORD=root` to also run the read-only-user test.
 
 Recreating the container (for example `up -d` after a restart) removes the dev dependencies again; rerun `docker exec ushahidi-platform composer install` before running tests.
 
@@ -90,3 +92,13 @@ Recreating the container (for example `up -d` after a restart) removes the dev d
 - `ReportFilters` is the shared filter set (dates on when the incident happened, county, district, channel, status, incident status, survey, category, include archived). `ReportAccess::query($filters, $counties)` takes the user's county scope (null = all; added in 1.8).
 - Every export is logged in `report_access_log`.
 - `ReadOnlyConnectionTest` needs a root login to create a throwaway SELECT-only user; it is skipped unless `REPORTING_TEST_ROOT_PASSWORD` is set (local compose: `root`).
+
+### Exports (1.7)
+
+- `POST /api/v5/reports/exports` `{format: csv|xlsx, filters: {...}, analysis_template_id?}` creates a `report_runs` row (status `queued`) and queues `GenerateExportJob`; the response is 202 with the run. `GET /api/v5/reports/runs` (own runs; all for an admin), `GET /api/v5/reports/runs/{id}`, `GET /api/v5/reports/runs/{id}/download` (404 for anyone else's run; the file is streamed with the same login, never served as a static file). Needs `Access analysis`.
+- Filters and the county scope are fixed at request time and stored in `report_runs.params`, so a later role change does not alter a queued export.
+- Files are written to `storage/app/reports` (a new named volume `storage-reports` shared by `platform` and `platform_tasks`, added to `docker-compose.yml` and `deploy/docker-compose.prod.yml`). It is not under `storage/app/public`, which is web-reachable. The volume is not covered by the database backup; files can be regenerated. The task container runs as root, so it can write to the volume; php-fpm only reads.
+- CSV has a UTF-8 byte order mark so Excel reads accented names correctly. Text cells starting with `= + - @` get a leading apostrophe so they cannot run as formulas.
+- XLSX is written by `Export/XlsxWriter.php` (about 100 lines, `ZipArchive`, streamed, bold header). No spreadsheet library was added: `composer update` could not authenticate to GitHub for some of the repositories listed in `composer.json`, so adding a package was not possible without risking the production image build.
+- `failed_jobs` (legacy layout, no `uuid`: this Laravel version's database provider does not write one) is created by migration `20261207000003`.
+- Local check, with a real worker: `docker exec ushahidi-platform php artisan tinker` to insert a `report_runs` row and `GenerateExportJob::dispatch($id)`, then `docker exec ushahidi-tasks php artisan queue:work --once`.
