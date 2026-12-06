@@ -16,6 +16,29 @@ use Ushahidi\Modules\V5\Models\Post\Post;
  */
 class ServiceProvider extends BaseServiceProvider
 {
+    public function register()
+    {
+        $this->registerReadOnlyConnection();
+    }
+
+    /**
+     * `reporting_ro`: same server and database as the default connection, but
+     * with the read-only user from DB_REPORTING_USERNAME/PASSWORD when set.
+     * Without them it falls back to the main credentials (development).
+     */
+    protected function registerReadOnlyConnection()
+    {
+        $default = config('database.default');
+        $connection = config("database.connections.$default");
+        $user = env('DB_REPORTING_USERNAME');
+        if ($user) {
+            $connection['username'] = $user;
+            $connection['password'] = env('DB_REPORTING_PASSWORD');
+        }
+        $connection['username_is_read_only'] = (bool) $user;
+        config(['database.connections.reporting_ro' => $connection]);
+    }
+
     public function boot()
     {
         $this->recordStatusChangeActor();

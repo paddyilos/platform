@@ -89,6 +89,16 @@ Zero stock-file diff. Everything is in the addon `src/Ushahidi/Addons/Reporting/
 | `migration/migrate-liberia-incident-status.php`, `migration/data/legacy-incident-status.csv` | One-off, manually run (dry run by default, `--apply` to write). Moves the 151 legacy `verification`/`responded`/`evaluated` posts to `incident_status` and sets `status` to `published`/`draft` from the legacy `published` flag. Run after the baseline migration. Safe to rerun. |
 | `tests/Unit/Modules/V5/Reporting/*`, `tests/Feature/Reporting/*` | PHPUnit tests for triggers, actor hook, permission on PATCH, and the endpoint. Need a migrated database (see `REPORTING.md`). |
 
+### Reporting Phase 1 (data foundation) additions
+
+| File | Purpose |
+|---|---|
+| `src/Ushahidi/Addons/Reporting/Geo/Boundaries.php`, `Geo/LocationResolver.php` | Cached county/district lookup (even-odd plus any-ring fallback) and the point-first placement rule. |
+| `src/Ushahidi/Addons/Reporting/Console/{AuditLocations,AssignLocations,Refresh}Command.php` | `reporting:audit-locations`, `reporting:assign-locations`, `reporting:refresh`. Registered by the addon provider. |
+| `src/Ushahidi/Addons/Reporting/Services/{FactsBuilder,ReportSettings,Freshness,ReportFilters,ReportAccess}.php` | Builds the reporting tables; settings; "as of"; shared filters; the single read path (read-only connection, export column whitelist, access log). |
+| `database/migrations/phinx/20261207000001_liberia_create_report_tables.php`, `20261207000002_liberia_create_report_access_log.php` | `report_post_facts`, `report_post_categories`, `report_refresh_log`, `report_settings`, `report_access_log`. |
+| `docker/run.tasks.conf` | New cron block `platform.reporting.refresh.service` (copied from `platform.notification.queue.service`). A stock-file addition. |
+
 ## docker-compose.local.yml: mysql-data volume
 
 `docker-compose.local.yml` (added by an earlier commit, not itself new here) is

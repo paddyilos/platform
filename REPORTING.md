@@ -68,3 +68,25 @@ Recreating the container (for example `up -d` after a restart) removes the dev d
 ### Location lookup (1.1)
 
 `Addons/Reporting/Geo/Boundaries.php` replaces per-call shapefile reads with one in-memory load and a bounding box per polygon. It decides containment from all rings of a district, not the library's outer/inner labels: even-odd first (a hole filled by another district goes to it), then, only if nothing matched, inside any ring. Reason: Greater Monrovia is a 1,483-point ring with a 214-point ring inside it that no other district claims. The old `GeoLookupHelper` only tests the ring the library labels "outer", which here is the small one, so it misses most of Greater Monrovia (for example 6.30, -10.80 returns nothing). `GeoLookupHelper` is unchanged, so Get Alerts location lookup still has that gap.
+
+### Location audit and assignment (1.2, 1.3)
+
+- `php artisan reporting:audit-locations [--csv=file]` compares each report's recorded county/district with the one its map point falls in. On the migrated data (5,646 reports): 3,967 agree, 576 differ by county, 558 by district only, 403 have no usable point, 141 have no place at all. The county differences are systematic (for example Rivercess recorded, Nimba by point: 126; Grand Bassa to Margibi: 102; Montserrado to Margibi: 86), which points to old boundaries or place-name geocoding rather than random noise. PBO should review the CSV before relying on district figures.
+- `reporting:assign-locations [--apply]` fills only reports with an empty county and district. It never overwrites a recorded value, so the existing Analysis pages do not change.
+- The setting `location_precedence` in `report_settings` is `"point"` (default) or `"recorded"`; it decides which wins in the reporting tables. Change it and run `reporting:refresh`.
+
+### Reporting tables and refresh (1.4, 1.5)
+
+- `report_post_facts` (one row per report: dates, county, district, channel, status, incident status; no title, content, author or contact), `report_post_categories`, `report_refresh_log` (the last `ok` row is the "as of" time, `Services/Freshness::asOf()`), `report_settings`.
+- Reports are `posts.type = 'report'` and not a child of another post (42 local posts are children and are left out). Archived reports are kept with their status and filtered out by default.
+- Channel: `sms` if an SMS message is linked, else `imported` if the survey is in setting `imported_form_ids` (seeded with the survey named "...2018-2022..."), else `web`.
+- `php artisan reporting:refresh` rebuilds both tables beside the live ones and swaps them with one `RENAME TABLE`; a database lock stops overlapping runs. About 0.5 s for 5,646 reports. Cron entry `platform.reporting.refresh.service` in `docker/run.tasks.conf`, every `REPORTING_REFRESH_SECS` (default 300; `TASK_RUN_PERIOD_SECS` is 30 in production, so set this explicitly if a faster refresh is wanted). `platform_tasks` must be rebuilt/recreated to pick up the new cron entry.
+- Tests that touch the swap (`RefreshCommandTest`) cannot use a rolled-back transaction because `RENAME TABLE` commits; they delete what they create.
+
+### Access layer (1.6)
+
+- `Services/ReportAccess` is the one place report data is read. It uses connection `reporting_ro` (registered by the addon): same server and database, with `DB_REPORTING_USERNAME`/`DB_REPORTING_PASSWORD` when set (a SELECT-only user, see `deploy/RUNBOOK.md` 4.7), otherwise the main user with a logged warning.
+- `EXPORT_COLUMNS` is the complete list of columns an export can contain. Free text (titles, descriptions) is not exported: SMS titles can contain phone numbers.
+- `ReportFilters` is the shared filter set (dates on when the incident happened, county, district, channel, status, incident status, survey, category, include archived). `ReportAccess::query($filters, $counties)` takes the user's county scope (null = all; added in 1.8).
+- Every export is logged in `report_access_log`.
+- `ReadOnlyConnectionTest` needs a root login to create a throwaway SELECT-only user; it is skipped unless `REPORTING_TEST_ROOT_PASSWORD` is set (local compose: `root`).
