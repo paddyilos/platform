@@ -20,6 +20,13 @@ class ServiceProvider extends BaseServiceProvider
     {
         $this->recordStatusChangeActor();
 
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                Console\AuditLocationsCommand::class,
+                Console\AssignLocationsCommand::class,
+            ]);
+        }
+
         Route::prefix('api')
             ->middleware('api')
             ->namespace('Ushahidi\Addons\Reporting\Http')
