@@ -31,6 +31,8 @@ docker exec -e DB_DATABASE=ushahidi_test -e DB_HOST=mysql ushahidi-platform php 
 docker exec -e DB_DATABASE=ushahidi_test -e DB_HOST=mysql ushahidi-platform bin/phpunit --no-coverage --filter <name>
 ```
 
+Recreating the container (for example `up -d` after a restart) removes the dev dependencies again; rerun `docker exec ushahidi-platform composer install` before running tests.
+
 `.env.testing` is left unchanged; the database is chosen with environment variables on the command line. `platform_tasks` does not mount the source, so rebuild it to test cron or queue changes.
 
 ## Findings from the Phase 0 setup check (0.1)
@@ -60,3 +62,9 @@ docker exec -e DB_DATABASE=ushahidi_test -e DB_HOST=mysql ushahidi-platform bin/
 1. Deploy the image (`deploy/scripts/deploy.sh` runs the migrations). History starts at this point.
 2. Dry run the mapping and read the list: `docker compose --env-file deploy/.env -f deploy/docker-compose.prod.yml exec -T platform php migration/migrate-liberia-incident-status.php`. Expected on the migrated data: 143 `verification` to draft, 1 `verification` to published, 6 `responded` to published, 1 `evaluated` to draft.
 3. Apply it with `--apply` once the list is accepted.
+
+## Phase 1: data foundation
+
+### Location lookup (1.1)
+
+`Addons/Reporting/Geo/Boundaries.php` replaces per-call shapefile reads with one in-memory load and a bounding box per polygon. It decides containment from all rings of a district, not the library's outer/inner labels: even-odd first (a hole filled by another district goes to it), then, only if nothing matched, inside any ring. Reason: Greater Monrovia is a 1,483-point ring with a 214-point ring inside it that no other district claims. The old `GeoLookupHelper` only tests the ring the library labels "outer", which here is the small one, so it misses most of Greater Monrovia (for example 6.30, -10.80 returns nothing). `GeoLookupHelper` is unchanged, so Get Alerts location lookup still has that gap.
