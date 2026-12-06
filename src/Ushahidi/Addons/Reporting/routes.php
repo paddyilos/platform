@@ -34,3 +34,7 @@ $router->get('v5/reports/definitions/{id}', 'ReportDefinitionController@show')->
 $router->post('v5/reports/definitions', 'ReportDefinitionController@store')->middleware('auth:api');
 $router->put('v5/reports/definitions/{id}', 'ReportDefinitionController@update')->middleware('auth:api');
 $router->delete('v5/reports/definitions/{id}', 'ReportDefinitionController@destroy')->middleware('auth:api');
+
+// Phase 3: response-time metrics and their targets (targets are changed with Manage reports).
+$router->get('v5/reports/response', 'ResponseMetricsController@index')->middleware('auth:api');
+$router->put('v5/reports/response-targets', 'ResponseMetricsController@targets')->middleware('auth:api');
