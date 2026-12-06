@@ -29,4 +29,6 @@ interface Permission
         const ACCESS_ANALYSIS       = 'Access analysis';
         // Liberia PBO custom permission — gates setting the admin-only Incident Status field.
         const SET_INCIDENT_STATUS   = 'Set incident status';
+        // Liberia PBO custom permission — create, edit and delete saved report definitions.
+        const MANAGE_REPORTS        = 'Manage reports';
 }

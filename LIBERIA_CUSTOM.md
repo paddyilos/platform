@@ -105,6 +105,16 @@ Zero stock-file diff. Everything is in the addon `src/Ushahidi/Addons/Reporting/
 | `database/migrations/phinx/20261207000003_liberia_create_report_runs.php`, `20261207000004_liberia_create_report_role_regions.php` | `report_runs`, `failed_jobs` (legacy layout), `report_role_regions`. |
 | `docker-compose.yml` | New named volume `storage-reports` mounted at `/var/www/storage/app/reports` on `platform` and `platform_tasks` (stock-file addition; production equivalent in `deploy/docker-compose.prod.yml`). |
 
+### Reporting Phase 2 (standard reports) additions
+
+| File | Purpose |
+|---|---|
+| `src/Ushahidi/Addons/Reporting/Services/ReportQueries.php` | Figures for the standard reports (by place, category, channel, status; period comparison). Everything reads through `ReportAccess::query()`, so filters and regional scope apply uniformly. |
+| `src/Ushahidi/Addons/Reporting/Http/{ReportsController,StandardReportController,FilterOptionsController,ReportDefinitionController}.php` | `GET v5/reports/standard/{place,category,channel,status,compare}`, `GET v5/reports/filter-options`, CRUD at `v5/reports/definitions`. |
+| `src/Ushahidi/Contracts/Permission.php` | New constant `MANAGE_REPORTS` ("Manage reports"). A stock-file addition (one constant, same as `ACCESS_ANALYSIS`). |
+| `database/migrations/phinx/20261208000001_liberia_add_manage_reports_permission.php`, `20261208000002_liberia_create_report_definitions.php` | Seeds the permission (admin) and creates `report_definitions`. |
+| `tests/Feature/Reporting/StandardReportsApiTest.php` | Totals, filters, category counting, regional scope, period arithmetic, definition permissions. |
+
 ## docker-compose.local.yml: mysql-data volume
 
 `docker-compose.local.yml` (added by an earlier commit, not itself new here) is

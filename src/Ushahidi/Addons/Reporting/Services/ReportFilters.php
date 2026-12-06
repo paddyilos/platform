@@ -46,6 +46,19 @@ class ReportFilters
         return $f;
     }
 
+    /**
+     * Parse request query parameters. Invalid values (unknown channel, bad
+     * date) abort with a 422 so every endpoint answers the same way.
+     */
+    public static function fromRequest(\Illuminate\Http\Request $request): self
+    {
+        try {
+            return self::fromArray($request->query());
+        } catch (InvalidArgumentException $e) {
+            abort(422, $e->getMessage());
+        }
+    }
+
     public function toArray(): array
     {
         return array_filter([

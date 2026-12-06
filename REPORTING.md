@@ -105,3 +105,13 @@ Recreating the container (for example `up -d` after a restart) removes the dev d
 - Applied to exports (the scope is stored in `report_runs.params` at request time) and to `GET /api/v5/reports/status-history` (only changes to reports placed in the user's counties). Reports with no county ("unplaced") are hidden from a restricted user. `ReportAccess::query($filters, $counties)` is where every later report plugs the same scope in.
 - Admin-only API: `GET /api/v5/reports/role-regions` (roles with their counties and the 15 county names), `PUT /api/v5/reports/role-regions` `{role, counties: []}`; an empty list removes the restriction; `admin` cannot be restricted.
 - Scope covers the new reporting features only. The existing Analysis pages, Report Builder and main feed are not changed.
+
+## Phase 2: standard reports
+
+- All endpoints need `Access analysis`, take the shared filters as query parameters (`ReportFilters::fromRequest`: unknown channel or a bad date is a 422) and apply the user's county scope. Responses carry `as_of` (last successful refresh) and the filters used.
+- `GET v5/reports/standard/place?level=county|district`: reports with no place at that level are not listed; they are returned as `unplaced` (`total - sum(rows)`).
+- `GET v5/reports/standard/category`: a report in several categories is counted in each, so the rows can add up to more than `total`; `uncategorised` counts reports with none. Flag `counts_reports_once_per_category` lets the client print a note.
+- `channel` always lists sms, web and imported; `status` lists published, draft, archived plus `incident_rows` (empty name = no incident status).
+- `GET v5/reports/standard/compare?basis=previous|year&from=&to=[&by=county|channel|status]` needs both dates. `previous` is the same-length period ending the second before `from`; `year` is the same dates one year earlier (29 February becomes 28 February). `change_percent` is null when the comparison period has no reports.
+- Saved reports: `report_definitions` (type, filters, options). Anyone with `Access analysis` can read and open one; create, edit and delete need `Manage reports` (seeded for admin; grant it to other roles under Settings > Roles). A definition holds no data, so it always runs under the viewer's own county scope.
+- The tests insert rows straight into `report_post_facts` under a fixture survey id and clean up afterwards (the read connection cannot see an uncommitted transaction).

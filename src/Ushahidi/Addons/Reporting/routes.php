@@ -19,3 +19,18 @@ $router->get('v5/reports/runs/{id}/download', 'ExportController@download')->midd
 // Regional scoping: which counties each role sees in reports. Admin only (checked in the controller).
 $router->get('v5/reports/role-regions', 'RegionController@index')->middleware('auth:api');
 $router->put('v5/reports/role-regions', 'RegionController@update')->middleware('auth:api');
+
+// Phase 2: standard reports. Filters as query parameters; Permission::ACCESS_ANALYSIS and the user's county scope.
+$router->get('v5/reports/filter-options', 'FilterOptionsController@index')->middleware('auth:api');
+$router->get('v5/reports/standard/place', 'StandardReportController@place')->middleware('auth:api');
+$router->get('v5/reports/standard/category', 'StandardReportController@category')->middleware('auth:api');
+$router->get('v5/reports/standard/channel', 'StandardReportController@channel')->middleware('auth:api');
+$router->get('v5/reports/standard/status', 'StandardReportController@status')->middleware('auth:api');
+$router->get('v5/reports/standard/compare', 'StandardReportController@compare')->middleware('auth:api');
+
+// Saved report definitions: read with Access analysis, change with Manage reports.
+$router->get('v5/reports/definitions', 'ReportDefinitionController@index')->middleware('auth:api');
+$router->get('v5/reports/definitions/{id}', 'ReportDefinitionController@show')->middleware('auth:api');
+$router->post('v5/reports/definitions', 'ReportDefinitionController@store')->middleware('auth:api');
+$router->put('v5/reports/definitions/{id}', 'ReportDefinitionController@update')->middleware('auth:api');
+$router->delete('v5/reports/definitions/{id}', 'ReportDefinitionController@destroy')->middleware('auth:api');
