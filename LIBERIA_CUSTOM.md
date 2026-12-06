@@ -115,6 +115,13 @@ Zero stock-file diff. Everything is in the addon `src/Ushahidi/Addons/Reporting/
 | `database/migrations/phinx/20261208000001_liberia_add_manage_reports_permission.php`, `20261208000002_liberia_create_report_definitions.php` | Seeds the permission (admin) and creates `report_definitions`. |
 | `tests/Feature/Reporting/StandardReportsApiTest.php` | Totals, filters, category counting, regional scope, period arithmetic, definition permissions. |
 
+### Reporting Phase 3 (response times) additions
+
+| File | Purpose |
+|---|---|
+| `src/Ushahidi/Addons/Reporting/Services/ResponseTimes.php`, `Http/ResponseMetricsController.php` | Time to verify/respond, share within target, backlog age bands; `GET v5/reports/response`, `PUT v5/reports/response-targets`. No migration (targets live in `report_settings`). |
+| `tests/Unit/Modules/V5/Reporting/ResponseTimesTest.php`, `tests/Feature/Reporting/ResponseMetricsApiTest.php` | Calculation (reversals, skipped steps, bands) and the endpoint (only live events timed, scope, targets, CSV). |
+
 ## docker-compose.local.yml: mysql-data volume
 
 `docker-compose.local.yml` (added by an earlier commit, not itself new here) is

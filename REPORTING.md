@@ -115,3 +115,16 @@ Recreating the container (for example `up -d` after a restart) removes the dev d
 - `GET v5/reports/standard/compare?basis=previous|year&from=&to=[&by=county|channel|status]` needs both dates. `previous` is the same-length period ending the second before `from`; `year` is the same dates one year earlier (29 February becomes 28 February). `change_percent` is null when the comparison period has no reports.
 - Saved reports: `report_definitions` (type, filters, options). Anyone with `Access analysis` can read and open one; create, edit and delete need `Manage reports` (seeded for admin; grant it to other roles under Settings > Roles). A definition holds no data, so it always runs under the viewer's own county scope.
 - The tests insert rows straight into `report_post_facts` under a fixture survey id and clean up afterwards (the read connection cannot see an uncommitted transaction).
+
+## Phase 3: response-time metrics
+
+Definitions (3.1), implemented in `Services/ResponseTimes.php`:
+
+- The clock starts when the report was received (`posts.created`).
+- **Verified** = the first `live` history row setting `incident_status` to `verified`, `responded` or `evaluated` (a report that jumps straight to responded counts as verified then). **Responded** = the first `live` row setting `responded` or `evaluated`.
+- Only the first time a step is reached counts; later reversals are ignored for timing. `baseline`, `mapping` and `recovered` rows are never timed events (a recovered row is a snapshot comparison, not an exact time). A timestamp earlier than receipt is clamped to 0.
+- **Share within target** is of the reports that have been measured (an exact match counts as within). Reports still waiting are shown separately, as awaiting and overdue (age since receipt over the target). Nothing measured shows a dash, never 0%.
+- **Backlog** is about now, from the current incident status: awaiting verification = `unverified` or `verification_in_progress`; awaiting response = `verified`. Reports with no incident status are in neither. Age bands: under 1 day, 1 to 3, 3 to 7, 7 to 30, over 30 days (lower bound inclusive).
+- Targets are in `report_settings` key `response_targets` (default 24 h to verify, 72 h to respond; PBO's real figures are still an open input). Change them with `PUT v5/reports/response-targets` (needs `Manage reports`).
+- `GET v5/reports/response?by=county|district|none[&format=csv]` takes the shared filters and county scope. The report set is those received in the period (the filters), so a report received before go-live but verified after it is timed from its original receipt.
+- **Coverage:** until history has built up, few reports are timed. The screen says how many were (`verified` and `responded` counts against `reports`). On the migrated data only the 151 legacy statuses exist and they are `mapping` rows, so nothing is timed yet; the backlog (143 awaiting verification) is real.
