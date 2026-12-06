@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Ushahidi\Addons\Reporting\Jobs\GenerateExportJob;
+use Ushahidi\Addons\Reporting\Services\RegionScope;
 use Ushahidi\Addons\Reporting\Services\ReportFilters;
 use Ushahidi\Contracts\Permission;
 use Ushahidi\Modules\V5\Http\Controllers\V5Controller;
@@ -113,10 +114,10 @@ class ExportController extends V5Controller
         return $run;
     }
 
-    /** County scope for the user: null means every county. Filled in by regional scoping. */
+    /** County scope for the user: null means every county. */
     private function countiesFor($user): ?array
     {
-        return null;
+        return RegionScope::countiesFor($user);
     }
 
     private function filtersFromTemplate($t): array

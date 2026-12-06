@@ -99,6 +99,11 @@ Zero stock-file diff. Everything is in the addon `src/Ushahidi/Addons/Reporting/
 | `database/migrations/phinx/20261207000001_liberia_create_report_tables.php`, `20261207000002_liberia_create_report_access_log.php` | `report_post_facts`, `report_post_categories`, `report_refresh_log`, `report_settings`, `report_access_log`. |
 | `docker/run.tasks.conf` | New cron block `platform.reporting.refresh.service` (copied from `platform.notification.queue.service`). A stock-file addition. |
 
+| `src/Ushahidi/Addons/Reporting/Export/{XlsxWriter,CellSafety}.php`, `Jobs/GenerateExportJob.php`, `Http/ExportController.php` | Queued CSV/XLSX export (`POST v5/reports/exports`, runs, download). No new composer package. |
+| `src/Ushahidi/Addons/Reporting/Services/RegionScope.php`, `Http/RegionController.php` | Role-to-county scoping and its admin API. |
+| `database/migrations/phinx/20261207000003_liberia_create_report_runs.php`, `20261207000004_liberia_create_report_role_regions.php` | `report_runs`, `failed_jobs` (legacy layout), `report_role_regions`. |
+| `docker-compose.yml` | New named volume `storage-reports` mounted at `/var/www/storage/app/reports` on `platform` and `platform_tasks` (stock-file addition; production equivalent in `deploy/docker-compose.prod.yml`). |
+
 ## docker-compose.local.yml: mysql-data volume
 
 `docker-compose.local.yml` (added by an earlier commit, not itself new here) is

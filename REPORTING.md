@@ -102,3 +102,10 @@ Recreating the container (for example `up -d` after a restart) removes the dev d
 - XLSX is written by `Export/XlsxWriter.php` (about 100 lines, `ZipArchive`, streamed, bold header). No spreadsheet library was added: `composer update` could not authenticate to GitHub for some of the repositories listed in `composer.json`, so adding a package was not possible without risking the production image build.
 - `failed_jobs` (legacy layout, no `uuid`: this Laravel version's database provider does not write one) is created by migration `20261207000003`.
 - Local check, with a real worker: `docker exec ushahidi-platform php artisan tinker` to insert a `report_runs` row and `GenerateExportJob::dispatch($id)`, then `docker exec ushahidi-tasks php artisan queue:work --once`.
+
+### Regional scoping (1.8)
+
+- Table `report_role_regions` (role, county; foreign key to `roles.name`, cascade). `Services/RegionScope::countiesFor($user)`: `admin` sees every county; a role with rows sees only those counties; a role with no rows sees every county (so a "Regional User" role keeps full access until an admin maps it); a user without a role sees nothing.
+- Applied to exports (the scope is stored in `report_runs.params` at request time) and to `GET /api/v5/reports/status-history` (only changes to reports placed in the user's counties). Reports with no county ("unplaced") are hidden from a restricted user. `ReportAccess::query($filters, $counties)` is where every later report plugs the same scope in.
+- Admin-only API: `GET /api/v5/reports/role-regions` (roles with their counties and the 15 county names), `PUT /api/v5/reports/role-regions` `{role, counties: []}`; an empty list removes the restriction; `admin` cannot be restricted.
+- Scope covers the new reporting features only. The existing Analysis pages, Report Builder and main feed are not changed.

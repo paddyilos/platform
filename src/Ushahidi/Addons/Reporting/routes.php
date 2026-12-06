@@ -15,3 +15,7 @@ $router->post('v5/reports/exports', 'ExportController@store')->middleware('auth:
 $router->get('v5/reports/runs', 'ExportController@index')->middleware('auth:api');
 $router->get('v5/reports/runs/{id}', 'ExportController@show')->middleware('auth:api');
 $router->get('v5/reports/runs/{id}/download', 'ExportController@download')->middleware('auth:api');
+
+// Regional scoping: which counties each role sees in reports. Admin only (checked in the controller).
+$router->get('v5/reports/role-regions', 'RegionController@index')->middleware('auth:api');
+$router->put('v5/reports/role-regions', 'RegionController@update')->middleware('auth:api');

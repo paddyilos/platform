@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Ushahidi\Addons\Reporting\Services\RegionScope;
 use Ushahidi\Contracts\Permission;
 use Ushahidi\Modules\V5\Http\Controllers\V5Controller;
 
@@ -16,6 +17,9 @@ use Ushahidi\Modules\V5\Http\Controllers\V5Controller;
  * Lists changes recorded in incident_status_history. Same permission check as
  * AnalysisTemplateController (Permission::ACCESS_ANALYSIS). Output carries ids
  * only: no post titles, reporter or contact details.
+ *
+ * Users restricted to some counties (see RegionScope) only see changes to
+ * reports placed in those counties.
  *
  * Query parameters (all optional):
  *   post_id   only this post
@@ -33,18 +37,19 @@ class StatusHistoryController extends V5Controller
     const ORIGINS = ['live', 'baseline', 'mapping', 'recovered'];
     const COLUMNS = ['id', 'post_id', 'field', 'from_value', 'to_value', 'user_id', 'changed_at', 'origin'];
 
-    private function requireAccessAnalysis(): void
+    private function requireAccessAnalysis()
     {
         $authorizer = service('authorizer.post');
         $user = $authorizer->getUser();
         if (!$authorizer->acl->hasPermission($user, Permission::ACCESS_ANALYSIS)) {
             abort(403, trans('errors.generic403'));
         }
+        return $user;
     }
 
     public function index(Request $request)
     {
-        $this->requireAccessAnalysis();
+        $user = $this->requireAccessAnalysis();
 
         $request->validate([
             'post_id' => 'nullable|integer',
@@ -78,6 +83,13 @@ class StatusHistoryController extends V5Controller
         }
         if ($to !== null) {
             $query->where('changed_at', '<=', $to);
+        }
+        // Regional users only see changes to reports placed in their counties.
+        $counties = RegionScope::countiesFor($user);
+        if ($counties !== null) {
+            $query->whereIn('post_id', function ($sub) use ($counties) {
+                $sub->select('post_id')->from('report_post_facts')->whereIn('county', $counties ?: ['']);
+            });
         }
         $query->orderByDesc('changed_at')->orderByDesc('id');
 
