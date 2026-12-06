@@ -24,6 +24,7 @@ class ServiceProvider extends BaseServiceProvider
             $this->commands([
                 Console\AuditLocationsCommand::class,
                 Console\AssignLocationsCommand::class,
+                Console\RefreshCommand::class,
             ]);
         }
 
