@@ -35,6 +35,12 @@ RUN composer install --no-autoloader --no-scripts
 
 COPY . .
 COPY docker/utils.sh /utils.sh
+# Liberia custom: chaperone's cron services use 6-field specs with seconds
+# (docker/run.tasks.conf, '* * * * * */$TASK_RUN_PERIOD_SECS'). The base image
+# installs aiocron unpinned; aiocron 2.x moved to cronsim, which rejects that
+# format, so platform_tasks crashed at startup on any fresh build. Pin the
+# last line that still accepts it. See LIBERIA_CUSTOM.md.
+RUN pip3 install --no-cache-dir "aiocron<2" "croniter<7"
 COPY docker/run.tasks.conf /etc/chaperone.d/
 COPY docker/run.run.sh /run.run.sh
 RUN echo '#!/bin/bash\n. /utils.sh\n"$@"' > /bin/util ; chmod +x /bin/util ;

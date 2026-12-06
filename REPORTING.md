@@ -6,18 +6,10 @@ All code lives in the addon `src/Ushahidi/Addons/Reporting/`, with Phinx migrati
 
 ## Local development and tests
 
-Port 8080 may be taken by another project, and `docker-compose.yml` publishes the API there, so override it:
-
-```yaml
-# any path outside the repo, e.g. /tmp/ports.yml
-services:
-  platform:
-    ports: !override
-      - "8082:8080"
-```
+`docker-compose.local.yml` replaces the base file's `8080:8080` with `8082:8080` (`!override`), so no port 8080 is needed:
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.local.yml -f /tmp/ports.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
 docker exec ushahidi-platform composer install            # installs dev dependencies (phpunit); vendor/ is git-ignored
 ```
 
@@ -32,6 +24,10 @@ docker exec -e QUEUE_DRIVER=sync -e DB_DATABASE=ushahidi_test -e DB_HOST=mysql u
 ```
 
 Set `QUEUE_DRIVER=sync` on the command line: the container's own `QUEUE_DRIVER=redis` wins over `phpunit.xml.dist`, and queued exports would otherwise wait for a worker. Add `-e REPORTING_TEST_ROOT_PASSWORD=root` to also run the read-only-user test.
+
+The client reads `apps/web-mzima-client/src/env.json` at run time; the committed value is `http://localhost:8080/`. For a local run, point `backend_url` at `http://localhost:8082/` and do not commit that change.
+
+`platform_tasks` (queue worker, cron) needs the `aiocron<2` pin in the Dockerfile; without it it exits at startup with "not a valid cron interval specification".
 
 Recreating the container (for example `up -d` after a restart) removes the dev dependencies again; rerun `docker exec ushahidi-platform composer install` before running tests.
 
@@ -82,7 +78,7 @@ Recreating the container (for example `up -d` after a restart) removes the dev d
 - `report_post_facts` (one row per report: dates, county, district, channel, status, incident status; no title, content, author or contact), `report_post_categories`, `report_refresh_log` (the last `ok` row is the "as of" time, `Services/Freshness::asOf()`), `report_settings`.
 - Reports are `posts.type = 'report'` and not a child of another post (42 local posts are children and are left out). Archived reports are kept with their status and filtered out by default.
 - Channel: `sms` if an SMS message is linked, else `imported` if the survey is in setting `imported_form_ids` (seeded with the survey named "...2018-2022..."), else `web`.
-- `php artisan reporting:refresh` rebuilds both tables beside the live ones and swaps them with one `RENAME TABLE`; a database lock stops overlapping runs. About 0.5 s for 5,646 reports. Cron entry `platform.reporting.refresh.service` in `docker/run.tasks.conf`, every `REPORTING_REFRESH_SECS` (default 300; `TASK_RUN_PERIOD_SECS` is 30 in production, so set this explicitly if a faster refresh is wanted). `platform_tasks` must be rebuilt/recreated to pick up the new cron entry.
+- `php artisan reporting:refresh` rebuilds both tables beside the live ones and swaps them with one `RENAME TABLE`; a database lock stops overlapping runs. About 0.5 s for 5,646 reports. Cron entry `platform.reporting.refresh.service` in `docker/run.tasks.conf`, every `REPORTING_REFRESH_MINUTES` minutes (default 5; a normal 5-field spec, because in the 6-field seconds format of the other entries `*/300` would mean "every minute"). `platform_tasks` must be rebuilt/recreated to pick up the new cron entry.
 - Tests that touch the swap (`RefreshCommandTest`) cannot use a rolled-back transaction because `RENAME TABLE` commits; they delete what they create.
 
 ### Access layer (1.6)

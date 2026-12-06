@@ -29,7 +29,9 @@ services:
       DEFAULT_CLIENT_URL: http://localhost:4200
       RUN_PLATFORM_MIGRATIONS: "true"
       CONTACT_US_EMAIL: peacebuildingliberia@gmail.com
-    ports:
+    # !override: replace the base file's "8080:8080" instead of adding to it, so
+    # local runs do not need port 8080 (often taken by another project).
+    ports: !override
       - "8082:8080"
 
   platform_tasks:
