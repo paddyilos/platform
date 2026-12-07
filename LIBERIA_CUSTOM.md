@@ -129,6 +129,19 @@ Zero stock-file diff. Everything is in the addon `src/Ushahidi/Addons/Reporting/
 | `src/Ushahidi/Addons/Reporting/Services/Trends.php`, `Http/TrendsController.php` | Change by county/district against the previous period, and its split by category, incident status and channel; `GET v5/reports/trends[/drivers]`. No migration. |
 | `tests/Feature/Reporting/TrendsApiTest.php` | Window boundaries, small and zero bases, reconciliation, scope, CSV, bad input. |
 
+### Reporting Phase 5 (spike alerts) additions
+
+| File | Purpose |
+|---|---|
+| `src/Ushahidi/Addons/Reporting/Services/{SpikeDetector,AlertRunner,AlertSender}.php`, `Jobs/SendAlertJob.php` | Detection, alert episodes and retries, email/SMS sending. |
+| `src/Ushahidi/Addons/Reporting/Console/{DetectSpikes,BacktestSpikes}Command.php` | `reporting:detect-spikes`, `reporting:backtest-spikes`. |
+| `src/Ushahidi/Addons/Reporting/Http/{AlertSettings,AlertHistory}Controller.php` | `v5/reports/alerts/{rules,recipients,events}`. |
+| `database/migrations/phinx/20261208000003_…`, `20261208000004_…` | `Manage alert rules` permission; alert tables and the default rule. |
+| `resources/views/emails/spike-alert.php` | Alert email. |
+| `src/Ushahidi/Contracts/Permission.php` | New constant `MANAGE_ALERT_RULES`. A stock-file addition. |
+| `docker/run.tasks.conf` | Cron entry for `reporting:detect-spikes`. A stock-file addition. |
+| `tests/Feature/Reporting/{SpikeAlerts,AlertSender}Test.php` | Spike rules, no resend, cooldown, retries, permissions; sender with nothing leaving. |
+
 ## docker-compose.local.yml: mysql-data volume
 
 `docker-compose.local.yml` (added by an earlier commit, not itself new here) is

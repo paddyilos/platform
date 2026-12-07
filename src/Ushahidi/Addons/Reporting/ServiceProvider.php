@@ -48,6 +48,8 @@ class ServiceProvider extends BaseServiceProvider
                 Console\AuditLocationsCommand::class,
                 Console\AssignLocationsCommand::class,
                 Console\RefreshCommand::class,
+                Console\DetectSpikesCommand::class,
+                Console\BacktestSpikesCommand::class,
             ]);
         }
 

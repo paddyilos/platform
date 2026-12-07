@@ -139,3 +139,15 @@ Definitions (3.1), implemented in `Services/ResponseTimes.php`:
 - **Places:** reports with no county (or district) are in `unplaced`; rows plus unplaced equal the total.
 - **Drivers:** channel and incident status add up to the place's change. A report with several categories counts in each, so categories add up as: category rows + uncategorised - counted more than once. Incident status is each report's status now, not at the time.
 
+## Phase 5: spike alerts
+
+**Definition.** Reports are counted by the time received, per district. A district spikes when the last `window_days` hold at least `min_count` reports AND at least `multiplier` times the usual number (the average of the `baseline_days` before, scaled to the window). Not counted: archived reports, imported surveys, reports with no district, and reports received more than 30 days after the incident (bulk back-entry).
+
+**Default rule** (seeded by migration, editable under Reporting > Alerts): every district, all categories, 7 days, at least 5 and 2 times the usual of the 56 days before, 7 days between alerts, email and SMS to all recipients. It sends nothing until recipients are added. On the 2022 to mid-2024 data it gives about 1.6 alerts a month; a minimum of 3 gives about 5.6, of 8 about 0.3.
+
+**Running it.** `reporting:detect-spikes` runs from cron every 15 minutes (`REPORTING_ALERT_MINUTES`) in `platform_tasks`: refresh, close ended spikes, raise new ones, queue deliveries, retry failed ones (3 attempts, 10 minutes apart, for up to 2 days). One alert stays open per rule and district while the spike lasts. `reporting:backtest-spikes <from> <to> [--min= --window= --multiplier= --baseline= --rule=]` shows what a rule would have raised, without sending.
+
+**Delivery.** Email uses the `MAIL_*` settings; a "sent" email means the mail server accepted it, not that it arrived. SMS uses a switched-on data source that sends directly (HttpSMS first); SMSSync is skipped because it only queues for a phone to collect. The queue worker (`ENABLE_QUEUE_LISTEN`) must be running.
+
+**Access.** Rules and recipients: `Manage alert rules`, and not for users limited to counties. History: `Access analysis`, limited to the user's counties; addresses are shown to rule managers only.
+

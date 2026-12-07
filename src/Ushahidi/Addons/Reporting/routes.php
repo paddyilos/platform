@@ -42,3 +42,15 @@ $router->put('v5/reports/response-targets', 'ResponseMetricsController@targets')
 // Phase 4: rising and falling places, and what is behind a change.
 $router->get('v5/reports/trends', 'TrendsController@index')->middleware('auth:api');
 $router->get('v5/reports/trends/drivers', 'TrendsController@drivers')->middleware('auth:api');
+
+// Phase 5: early warning (spike) alerts. Rules and recipients need Manage alert rules.
+$router->get('v5/reports/alerts/events', 'AlertHistoryController@index')->middleware('auth:api');
+$router->get('v5/reports/alerts/rules', 'AlertSettingsController@rules')->middleware('auth:api');
+$router->post('v5/reports/alerts/rules', 'AlertSettingsController@storeRule')->middleware('auth:api');
+$router->put('v5/reports/alerts/rules/{id}', 'AlertSettingsController@updateRule')->middleware('auth:api');
+$router->delete('v5/reports/alerts/rules/{id}', 'AlertSettingsController@destroyRule')->middleware('auth:api');
+$router->get('v5/reports/alerts/recipients', 'AlertSettingsController@recipients')->middleware('auth:api');
+$router->post('v5/reports/alerts/recipients', 'AlertSettingsController@storeRecipient')->middleware('auth:api');
+$router->put('v5/reports/alerts/recipients/{id}', 'AlertSettingsController@updateRecipient')->middleware('auth:api');
+$router->delete('v5/reports/alerts/recipients/{id}', 'AlertSettingsController@destroyRecipient')->middleware('auth:api');
+$router->post('v5/reports/alerts/recipients/{id}/test', 'AlertSettingsController@test')->middleware('auth:api');

@@ -31,4 +31,6 @@ interface Permission
         const SET_INCIDENT_STATUS   = 'Set incident status';
         // Liberia PBO custom permission — create, edit and delete saved report definitions.
         const MANAGE_REPORTS        = 'Manage reports';
+        // Liberia PBO custom permission — change early warning rules and alert recipients.
+        const MANAGE_ALERT_RULES    = 'Manage alert rules';
 }
