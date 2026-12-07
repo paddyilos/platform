@@ -122,6 +122,13 @@ Zero stock-file diff. Everything is in the addon `src/Ushahidi/Addons/Reporting/
 | `src/Ushahidi/Addons/Reporting/Services/ResponseTimes.php`, `Http/ResponseMetricsController.php` | Time to verify/respond, share within target, backlog age bands; `GET v5/reports/response`, `PUT v5/reports/response-targets`. No migration (targets live in `report_settings`). |
 | `tests/Unit/Modules/V5/Reporting/ResponseTimesTest.php`, `tests/Feature/Reporting/ResponseMetricsApiTest.php` | Calculation (reversals, skipped steps, bands) and the endpoint (only live events timed, scope, targets, CSV). |
 
+### Reporting Phase 4 (trends and drivers) additions
+
+| File | Purpose |
+|---|---|
+| `src/Ushahidi/Addons/Reporting/Services/Trends.php`, `Http/TrendsController.php` | Change by county/district against the previous period, and its split by category, incident status and channel; `GET v5/reports/trends[/drivers]`. No migration. |
+| `tests/Feature/Reporting/TrendsApiTest.php` | Window boundaries, small and zero bases, reconciliation, scope, CSV, bad input. |
+
 ## docker-compose.local.yml: mysql-data volume
 
 `docker-compose.local.yml` (added by an earlier commit, not itself new here) is

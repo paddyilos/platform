@@ -128,3 +128,14 @@ Definitions (3.1), implemented in `Services/ResponseTimes.php`:
 - Targets are in `report_settings` key `response_targets` (default 24 h to verify, 72 h to respond; PBO's real figures are still an open input). Change them with `PUT v5/reports/response-targets` (needs `Manage reports`).
 - `GET v5/reports/response?by=county|district|none[&format=csv]` takes the shared filters and county scope. The report set is those received in the period (the filters), so a report received before go-live but verified after it is timed from its original receipt.
 - **Coverage:** until history has built up, few reports are timed. The screen says how many were (`verified` and `responded` counts against `reports`). On the migrated data only the 151 legacy statuses exist and they are `mapping` rows, so nothing is timed yet; the backlog (143 awaiting verification) is real.
+
+## Phase 4: trends and drivers
+
+`GET v5/reports/trends?window=24h|7d|30d|custom&level=county|district[&format=csv]` and `GET v5/reports/trends/drivers?window=…&county=X[&district=Y]`. Both take the shared filters, need `Access analysis` and apply the county scope.
+
+- **Periods:** a period is compared with the period of equal length just before it. `24h`, `7d` and `30d` end at the last data refresh, not at the time of the request; `custom` uses `from` and `to`.
+- **Date used:** when the incident happened, as in the other reports. A report entered late counts in the period it happened in.
+- **Small bases:** no percentage when the previous period had fewer than 5 reports (`low_base`). The change and direction are still given.
+- **Places:** reports with no county (or district) are in `unplaced`; rows plus unplaced equal the total.
+- **Drivers:** channel and incident status add up to the place's change. A report with several categories counts in each, so categories add up as: category rows + uncategorised - counted more than once. Incident status is each report's status now, not at the time.
+
