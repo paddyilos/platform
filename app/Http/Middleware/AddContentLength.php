@@ -19,11 +19,16 @@ class AddContentLength
         $response = $next($request);
 
         if (! $response->isEmpty() && ! $response->headers->get('Content-Length')) {
-            $response->headers->set(
-                'Content-Length',
-                // ensure that we get byte count by using 8bit encoding
-                mb_strlen($response->getContent(), '8bit')
-            );
+            // Liberia custom: streamed and file responses have no content in
+            // memory (false), and a length of 0 would empty the download.
+            $content = $response->getContent();
+            if (is_string($content)) {
+                $response->headers->set(
+                    'Content-Length',
+                    // ensure that we get byte count by using 8bit encoding
+                    mb_strlen($content, '8bit')
+                );
+            }
         }
 
         return $response->prepare($request);

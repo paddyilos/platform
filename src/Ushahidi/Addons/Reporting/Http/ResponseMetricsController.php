@@ -58,7 +58,7 @@ class ResponseMetricsController extends ReportsController
     public function targets(Request $request): JsonResponse
     {
         $this->requireManageReports();
-        $request->validate(['verify_hours' => 'required|integer|min:1|max:8760', 'respond_hours' => 'required|integer|min:1|max:8760']);
+        $this->check($request, ['verify_hours' => 'required|integer|min:1|max:8760', 'respond_hours' => 'required|integer|min:1|max:8760']);
         ReportSettings::set('response_targets', [
             'verify_hours' => (int) $request->input('verify_hours'),
             'respond_hours' => (int) $request->input('respond_hours'),

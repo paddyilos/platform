@@ -70,7 +70,9 @@ class ServiceProvider extends BaseServiceProvider
     protected function recordStatusChangeActor()
     {
         Post::saving(function (Post $post) {
-            if ($post->isDirty(['status', 'incident_status'])) {
+            // A new report counts too: `draft` is the model's default, so it is
+            // not "dirty" even though its first history row is about to be written.
+            if (!$post->exists || $post->isDirty(['status', 'incident_status'])) {
                 $this->setActor(Auth::id());
             }
         });

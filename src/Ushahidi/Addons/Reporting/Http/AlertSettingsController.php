@@ -143,7 +143,7 @@ class AlertSettingsController extends ReportsController
 
     private function ruleInput(Request $request): array
     {
-        $in = $request->validate([
+        $in = $this->check($request, [
             'name' => 'required|string|max:150',
             'county' => 'nullable|string|max:100',
             'district' => 'nullable|string|max:100',
@@ -198,7 +198,7 @@ class AlertSettingsController extends ReportsController
     private function recipientInput(Request $request): array
     {
         $request->merge(['phone' => preg_replace('/[\s\-()]/', '', (string) $request->input('phone')) ?: null]);
-        $in = $request->validate([
+        $in = $this->check($request, [
             'name' => 'required|string|max:150',
             'email' => 'nullable|required_without:phone|email|max:150',
             'phone' => ['nullable', 'regex:/^\+?[0-9]{7,15}$/'],

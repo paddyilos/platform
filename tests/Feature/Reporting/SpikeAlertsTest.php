@@ -272,7 +272,8 @@ class SpikeAlertsTest extends TestCase
     {
         $this->admin();
         $base = '/api/v5/reports/alerts/';
-        $this->postJson($base . 'recipients', ['name' => 'fx a', 'active' => true])->assertStatus(422);
+        $this->postJson($base . 'recipients', ['name' => 'fx a', 'active' => true])->assertStatus(422)
+            ->assertJsonPath('errors.0.message', 'Give an email address or a phone number.');
         $this->postJson($base . 'recipients', ['name' => 'fx a', 'phone' => 'call me', 'active' => true])->assertStatus(422);
         $person = $this->postJson($base . 'recipients', ['name' => 'fx a', 'phone' => '+231 77 000-0000', 'active' => true])
             ->assertStatus(201)->assertJsonPath('phone', '+231770000000')->json();
@@ -282,7 +283,8 @@ class SpikeAlertsTest extends TestCase
             'multiplier' => 2.5, 'baseline_days' => 28, 'min_count' => 4, 'cooldown_days' => 3, 'send_email' => false,
             'send_sms' => true, 'all_recipients' => false, 'active' => false, 'recipient_ids' => [$person['id']],
         ];
-        $this->postJson($base . 'rules', ['min_count' => 0] + $rule)->assertStatus(422);
+        $this->postJson($base . 'rules', ['min_count' => 0] + $rule)->assertStatus(422)
+            ->assertJsonPath('errors.0.message', 'Min count must be at least 1.');
         $made = $this->postJson($base . 'rules', $rule)->assertStatus(201)->json();
         $this->assertSame([$person['id']], $made['recipient_ids']);
         $this->putJson($base . "rules/{$made['id']}", ['min_count' => 9] + $rule)

@@ -59,6 +59,18 @@ class StatusHistoryActorTest extends TestCase
         $this->assertSame(1, (int) $row['user_id']);
     }
 
+    public function testANewDraftRecordsWhoCreatedIt()
+    {
+        $this->actingAs(new GenericUser(['id' => 1, 'role' => 'admin']), 'api');
+
+        $post = Post::create([
+            'type' => 'report', 'title' => 'actor create test', 'slug' => 'actor-create-' . uniqid(),
+            'status' => 'draft', 'locale' => 'en_US', 'base_language' => 'en_US', 'created' => time(),
+        ]);
+
+        $this->assertSame(1, (int) $this->lastChange($post->id, 'status')['user_id']);
+    }
+
     public function testEloquentSaveWithoutUserRecordsNoActor()
     {
         $id = $this->makePost();

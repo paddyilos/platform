@@ -28,7 +28,7 @@ class BrandingController extends ReportsController
     public function update(Request $request): JsonResponse
     {
         $this->requireBrandingChange();
-        $in = $request->validate([
+        $in = $this->check($request, [
             'organisation' => 'nullable|string|max:150',
             'title' => 'nullable|string|max:150',
             'colour' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
@@ -41,7 +41,7 @@ class BrandingController extends ReportsController
     public function storeLogo(Request $request): JsonResponse
     {
         $this->requireBrandingChange();
-        $request->validate(['logo' => 'required|file|mimes:png,jpg,jpeg|max:500']);
+        $this->check($request, ['logo' => 'required|file|mimes:png,jpg,jpeg|max:500']);
         $file = $request->file('logo');
         $info = @getimagesize($file->getRealPath());
         if (!$info || !in_array($info[2], [IMAGETYPE_PNG, IMAGETYPE_JPEG], true) || $info[0] > 4000 || $info[1] > 4000) {

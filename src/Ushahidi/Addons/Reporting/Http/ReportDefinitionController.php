@@ -74,7 +74,7 @@ class ReportDefinitionController extends ReportsController
 
     private function validated(Request $request): array
     {
-        $request->validate([
+        $this->check($request, [
             'name' => 'required|string|max:150',
             'type' => 'required|in:' . implode(',', self::TYPES),
             'filters' => 'nullable|array',

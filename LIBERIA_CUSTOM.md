@@ -154,6 +154,12 @@ Zero stock-file diff. Everything is in the addon `src/Ushahidi/Addons/Reporting/
 | `docker/run.tasks.conf` | Cron entry for `reporting:run-schedules`. |
 | `tests/Feature/Reporting/SituationReportTest.php` | Figures, escaping, PDF download, once per period, retries, scope, permissions, logo upload. |
 
+### Stock-file fix: streamed downloads
+
+| File | Change |
+|---|---|
+| `app/Http/Middleware/AddContentLength.php` | No `Content-Length` for streamed responses. It was set to 0, so the Status history, Response times and Trends CSVs downloaded empty. Test: `tests/Unit/App/Http/Middleware/AddContentLengthTest.php`. |
+
 ## docker-compose.local.yml: mysql-data volume
 
 `docker-compose.local.yml` (added by an earlier commit, not itself new here) is

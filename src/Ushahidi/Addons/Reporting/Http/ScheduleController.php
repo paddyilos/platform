@@ -116,7 +116,7 @@ class ScheduleController extends ReportsController
 
     private function input(Request $request): array
     {
-        $in = $request->validate([
+        $in = $this->check($request, [
             'name' => 'required|string|max:150',
             'frequency' => 'required|in:weekly,monthly',
             'hour' => 'required|integer|min:0|max:23',
