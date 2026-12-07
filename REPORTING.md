@@ -61,6 +61,8 @@ Recreating the container (for example `up -d` after a restart) removes the dev d
 2. Dry run the mapping and read the list: `docker compose --env-file deploy/.env -f deploy/docker-compose.prod.yml exec -T platform php migration/migrate-liberia-incident-status.php`. Expected on the migrated data: 143 `verification` to draft, 1 `verification` to published, 6 `responded` to published, 1 `evaluated` to draft.
 3. Apply it with `--apply` once the list is accepted.
 
+**Names.** The status history shows the display name (never the email) of whoever made a change, to anyone with `Access analysis`. The entry that records a report's creation, and an automatic publish by the author within 60 seconds of it, carry no user, so reporters are not identified there. The database still records them.
+
 ## Phase 1: data foundation
 
 ### Location lookup (1.1)

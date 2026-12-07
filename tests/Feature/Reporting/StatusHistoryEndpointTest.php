@@ -92,6 +92,41 @@ class StatusHistoryEndpointTest extends TestCase
         $this->assertStringNotContainsString('reporter@example.com', $response->getContent());
     }
 
+    public function testNamesWhoChangedAStatusButNotWhoCreatedTheReport()
+    {
+        $author = $this->createdUsers[] = DB::table('users')->insertGetId([
+            'email' => 'history-author-' . uniqid() . '@example.com', 'realname' => '=Reporter Person',
+            'password' => 'x', 'role' => 'user', 'created' => time(),
+        ]);
+        DB::table('posts')->where('id', $this->postId)->update(['user_id' => $author, 'created' => 1699000000]);
+        $row = ['post_id' => $this->postId, 'user_id' => $author, 'origin' => 'live'];
+        DB::table('incident_status_history')->insert([
+            // creation, then an automatic publish in the same moment
+            $row + ['field' => 'status', 'from_value' => null, 'to_value' => 'draft', 'changed_at' => 1699000000],
+            $row + ['field' => 'status', 'from_value' => 'draft', 'to_value' => 'published', 'changed_at' => 1699000002],
+            // the same person changing it a day later is an ordinary change
+            $row + ['field' => 'status', 'from_value' => 'published', 'to_value' => 'draft', 'changed_at' => 1699090000],
+        ]);
+        $this->actAsAdmin();
+
+        $response = $this->getJson(self::URL . '?post_id=' . $this->postId)->assertStatus(200);
+        $byTime = array_column($response->json('results'), null, 'changed_at');
+        $at = function (int $t) use ($byTime) {
+            $r = $byTime[gmdate('Y-m-d\TH:i:s+00:00', $t)];
+            return [$r['user_id'], $r['user_name']];
+        };
+
+        $this->assertSame([null, null], $at(1699000000));
+        $this->assertSame([null, null], $at(1699000002));
+        $this->assertSame([$author, '=Reporter Person'], $at(1699090000));
+        $this->assertSame(DB::table('users')->where('id', 1)->value('realname'), $at(1700100000)[1]);
+        $this->assertStringNotContainsString('history-author-', $response->getContent());
+
+        $csv = $this->get(self::URL . '?format=csv&post_id=' . $this->postId)->streamedContent();
+        $this->assertStringContainsString("\"'=Reporter Person\"", $csv); // not run as a formula
+        $this->assertStringNotContainsString('history-author-', $csv);
+    }
+
     public function testFilters()
     {
         $this->actAsAdmin();
@@ -122,7 +157,7 @@ class StatusHistoryEndpointTest extends TestCase
         $response = $this->get(self::URL . '?format=csv&post_id=' . $this->postId)->assertStatus(200);
         $lines = array_values(array_filter(explode("\n", $response->streamedContent())));
 
-        $this->assertSame('id,post_id,field,from,to,user_id,changed_at,origin', $lines[0]);
+        $this->assertSame('id,post_id,field,from,to,user_id,user_name,changed_at,origin', $lines[0]);
         $this->assertCount(4, $lines);
         $this->assertStringContainsString(',incident_status,unverified,verified,1,', $lines[2]);
     }
