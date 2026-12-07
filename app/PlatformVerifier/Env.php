@@ -44,7 +44,8 @@ class Env
         if ($this->envExists()) {
              // load DotEnv for this script
              $dotenv = Dotenv::createImmutable(__DIR__ . "/../../");
-             $dotenv->load();
+             // safeLoad: don't throw if the file can't be found
+             $dotenv->safeLoad();
         }
 
         $failures = false;

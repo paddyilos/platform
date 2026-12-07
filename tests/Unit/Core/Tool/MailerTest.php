@@ -12,8 +12,9 @@ namespace Ushahidi\Tests\Unit\Core\Tool;
 
 use Mockery as M;
 use Ushahidi\Tests\TestCase;
-use Ushahidi\Core\Entity\Site;
 use Ushahidi\Core\Tool\Mailer;
+use Ushahidi\Modules\V5\Models\Config;
+use Ushahidi\Tests\DatabaseTransactions;
 
 /**
  * @backupGlobals disabled
@@ -21,25 +22,25 @@ use Ushahidi\Core\Tool\Mailer;
  */
 class MailerTest extends TestCase
 {
+    use DatabaseTransactions;
+
     public function testSend()
     {
         config([
             'mail.pretend' => true,
         ]);
 
-        // Mock the current site
-        $site = M::mock(Site::class);
-        $site->shouldReceive('getEmail')->andReturn('siteemail@site.com');
-        $site->shouldReceive('getName')->andReturn('The Site');
-        $site->shouldReceive('getClientUri')->andReturn('https://site.com');
-        $site->shouldReceive('getDbConfig')->andReturn([
-            'host' => config('database.connections.mysql.host'),
-            'database' => config('database.connections.mysql.database'),
-            'username' => config('database.connections.mysql.username'),
-            'password' => config('database.connections.mysql.password'),
-        ]);
-        $site->shouldReceive('getId')->andReturn(1);
-        $this->app->make('site')->setDefault($site);
+        // Mailer reads the site details from the config table
+        foreach ([
+            'name' => 'The Site',
+            'email' => 'siteemail@site.com',
+            'client_url' => 'https://site.com',
+        ] as $key => $value) {
+            Config::updateOrCreate(
+                ['group_name' => 'site', 'config_key' => $key],
+                ['config_value' => json_encode($value)]
+            );
+        }
 
         $illuminateMailer = M::spy(app('mailer'));
 

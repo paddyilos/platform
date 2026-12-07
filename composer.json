@@ -173,8 +173,7 @@
             "@migrate"
         ],
         "pre-push-test": [
-            "phpunit --no-coverage",
-            "behat --strict"
+            "phpunit --no-coverage"
         ],
         "behat": "behat --strict",
         "unit": "phpunit --no-coverage --stop-on-failure",

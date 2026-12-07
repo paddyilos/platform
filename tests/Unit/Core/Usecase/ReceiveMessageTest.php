@@ -209,7 +209,7 @@ class ReceiveMessageTest extends TestCase
         $this->contactRepo->shouldReceive('getByContact')->andReturn(new Contact([
             'id' => 2,
             'type' => 'email',
-            'contact' => 'a@b.c',
+            'contact' => 'someone@example.com',
         ]));
         $this->targetedSurveyStateRepo
             ->shouldReceive('isContactInActiveTargetedSurveyAndReceivedMessage')
@@ -221,7 +221,7 @@ class ReceiveMessageTest extends TestCase
             ->setPayload([
                 'message' => 'No marker',
                 'type' => 'email',
-                'from' => 'a@b.c',
+                'from' => 'someone@example.com',
                 'contact_type' => 'email',
                 'data_source' => 'email',
             ])

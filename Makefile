@@ -53,8 +53,10 @@ test: export XDEBUG_MODE=coverage
 test:
 	$(DOCKER_COMPOSE) exec platform composer run test-dev
 
+# Liberia custom: use the test database (see REPORTING.md for setup). The container's
+# own CACHE_DRIVER/QUEUE_DRIVER override phpunit.xml, so set them here too.
 pre-push-test:
-	$(DOCKER_COMPOSE) exec platform composer run pre-push-test
+	$(DOCKER_COMPOSE) exec -e DB_DATABASE=ushahidi_test -e CACHE_DRIVER=array -e QUEUE_DRIVER=sync platform composer run pre-push-test
 
 test-ci:
 	$(DOCKER_COMPOSE) exec platform composer run test

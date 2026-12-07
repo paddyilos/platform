@@ -200,6 +200,18 @@ delivery failure never breaks the request/listener. `SendPostAlertsListener` doe
 the stock `env('DEFAULT_CLIENT_URL')` pattern from `Mailer.php` for building the frontend report
 link, for consistency.
 
+## Pre-push tests
+
+The captainhook `pre-push` hook runs `make pre-push-test`, changed from upstream:
+
+| File | Change |
+|---|---|
+| `Makefile` | runs against `ushahidi_test` with `CACHE_DRIVER=array` and `QUEUE_DRIVER=sync` (the container's values would override `phpunit.xml`) |
+| `composer.json` | `pre-push-test` runs PHPUnit only. Behat loads fixtures into the configured database and needs a server on `localhost:8000`. It is still part of `composer test` |
+| `app/PlatformVerifier/Env.php` | `safeLoad()`, so a missing `.env` file does not throw |
+
+Set up `ushahidi_test` once before the first push: see the testing section of `REPORTING.md`.
+
 ## Staying in sync with upstream
 
 Merge from upstream's latest **release** branch, not `develop` — `develop` moves continuously
