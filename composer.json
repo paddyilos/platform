@@ -26,6 +26,7 @@
         "asm89/stack-cors": "^2.1",
         "doctrine/cache": "^1.6.2",
         "doctrine/dbal": "^2.0",
+        "dompdf/dompdf": "^3.1",
         "fideloper/proxy": "~4.0",
         "fruitcake/laravel-cors": "^2.0",
         "gasparesganga/php-shapefile": "^3.4",

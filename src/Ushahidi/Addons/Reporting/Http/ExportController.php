@@ -14,7 +14,7 @@ use Ushahidi\Modules\V5\Http\Controllers\V5Controller;
 /**
  * Report exports.
  *
- *   POST v5/reports/exports              {format: csv|xlsx, filters: {...}, analysis_template_id?}
+ *   POST v5/reports/exports              {format: csv|xlsx|pdf, filters: {...}, analysis_template_id?}
  *   GET  v5/reports/runs                 own runs (all runs for an admin)
  *   GET  v5/reports/runs/{id}            status
  *   GET  v5/reports/runs/{id}/download   the file, once status is done
@@ -38,7 +38,7 @@ class ExportController extends V5Controller
     {
         $user = $this->currentUser();
         $request->validate([
-            'format' => 'required|in:csv,xlsx',
+            'format' => 'required|in:csv,xlsx,pdf',
             'filters' => 'nullable|array',
             'analysis_template_id' => 'nullable|integer',
         ]);
@@ -60,7 +60,7 @@ class ExportController extends V5Controller
 
         $id = DB::table('report_runs')->insertGetId([
             'user_id' => $user->id,
-            'type' => 'export',
+            'type' => $request->input('format') === 'pdf' ? 'situation' : 'export',
             'format' => $request->input('format'),
             'params' => json_encode(['filters' => $filters->toArray(), 'counties' => $this->countiesFor($user)]),
             'status' => 'queued',
@@ -95,8 +95,11 @@ class ExportController extends V5Controller
         if ($run->status !== 'done' || !$run->file_path || !is_file($path)) {
             abort(404);
         }
-        $type = $run->format === 'csv' ? 'text/csv; charset=UTF-8'
-            : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+        $type = [
+            'csv' => 'text/csv; charset=UTF-8',
+            'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'pdf' => 'application/pdf',
+        ][$run->format];
 
         return response()->download($path, $run->file_name, [
             'Content-Type' => $type,

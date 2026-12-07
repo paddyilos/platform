@@ -117,7 +117,7 @@ class ExportApiTest extends TestCase
     public function testRejectsAnUnknownFormatOrFilter()
     {
         $this->admin();
-        $this->postJson('/api/v5/reports/exports', ['format' => 'pdf'])->assertStatus(422);
+        $this->postJson('/api/v5/reports/exports', ['format' => 'docx'])->assertStatus(422);
         $this->postJson('/api/v5/reports/exports', ['format' => 'csv', 'filters' => ['channel' => 'pigeon']])->assertStatus(422);
     }
 

@@ -142,6 +142,18 @@ Zero stock-file diff. Everything is in the addon `src/Ushahidi/Addons/Reporting/
 | `docker/run.tasks.conf` | Cron entry for `reporting:detect-spikes`. A stock-file addition. |
 | `tests/Feature/Reporting/{SpikeAlerts,AlertSender}Test.php` | Spike rules, no resend, cooldown, retries, permissions; sender with nothing leaving. |
 
+### Reporting Phase 6 (PDF and scheduled delivery) additions
+
+| File | Purpose |
+|---|---|
+| `src/Ushahidi/Addons/Reporting/Services/{SituationReport,Branding,ScheduleRunner}.php`, `Export/SituationPdf.php` | Report figures, appearance, scheduled sending. |
+| `src/Ushahidi/Addons/Reporting/{Console/RunSchedulesCommand,Jobs/RunScheduleSendJob,Http/ScheduleController,Http/BrandingController}.php` | `reporting:run-schedules`, `v5/reports/{schedules,branding}`. |
+| `resources/views/reports/situation.php`, `resources/views/emails/scheduled-report.php` | PDF and email templates. |
+| `database/migrations/phinx/20261208000005_liberia_create_report_schedules.php` | `report_schedules`, `report_schedule_sends`. |
+| `composer.json`, `composer.lock` | **New dependency** `dompdf/dompdf` ^3.1 (2.x has security advisories). A stock-file change. |
+| `docker/run.tasks.conf` | Cron entry for `reporting:run-schedules`. |
+| `tests/Feature/Reporting/SituationReportTest.php` | Figures, escaping, PDF download, once per period, retries, scope, permissions, logo upload. |
+
 ## docker-compose.local.yml: mysql-data volume
 
 `docker-compose.local.yml` (added by an earlier commit, not itself new here) is

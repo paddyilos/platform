@@ -8,12 +8,14 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\DB;
 use Ushahidi\Addons\Reporting\Export\CellSafety;
+use Ushahidi\Addons\Reporting\Export\SituationPdf;
 use Ushahidi\Addons\Reporting\Export\XlsxWriter;
 use Ushahidi\Addons\Reporting\Services\ReportAccess;
 use Ushahidi\Addons\Reporting\Services\ReportFilters;
+use Ushahidi\Addons\Reporting\Services\SituationReport;
 
 /**
- * Writes one export (CSV or XLSX) for a row of report_runs.
+ * Writes one export (CSV or XLSX) or situation report (PDF) for a row of report_runs.
  *
  * The filters and the county scope were fixed when the run was requested
  * (report_runs.params), so a later change to the user's role does not change
@@ -63,7 +65,14 @@ class GenerateExportJob implements ShouldQueue
         $partial = $final . '.part';
 
         $headers = array_keys(ReportAccess::EXPORT_COLUMNS);
-        if ($run->format === 'xlsx') {
+        $name = 'reports-' . gmdate('Ymd-His');
+        if ($run->format === 'pdf') {
+            $report = (new SituationReport($access))->gather($filters, $counties);
+            SituationPdf::write($report, $partial);
+            $rows = $report['summary']['current'];
+            $name = 'situation-report-' . gmdate('Ymd', $report['period']['from'])
+                . '-' . gmdate('Ymd', $report['period']['to']);
+        } elseif ($run->format === 'xlsx') {
             $writer = new XlsxWriter($partial);
             $writer->addRow($headers, true);
             $rows = $access->eachExportRow($filters, $counties, function ($row) use ($writer) {
@@ -84,7 +93,7 @@ class GenerateExportJob implements ShouldQueue
         DB::table('report_runs')->where('id', $run->id)->update([
             'status' => 'done',
             'file_path' => $relative,
-            'file_name' => 'reports-' . gmdate('Ymd-His') . '.' . $run->format,
+            'file_name' => $name . '.' . $run->format,
             'row_count' => $rows,
             'finished_at' => time(),
         ]);

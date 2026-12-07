@@ -50,6 +50,7 @@ class ServiceProvider extends BaseServiceProvider
                 Console\RefreshCommand::class,
                 Console\DetectSpikesCommand::class,
                 Console\BacktestSpikesCommand::class,
+                Console\RunSchedulesCommand::class,
             ]);
         }
 

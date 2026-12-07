@@ -151,3 +151,13 @@ Definitions (3.1), implemented in `Services/ResponseTimes.php`:
 
 **Access.** Rules and recipients: `Manage alert rules`, and not for users limited to counties. History: `Access analysis`, limited to the user's counties; addresses are shown to rule managers only.
 
+## Phase 6: PDF situation reports and scheduled delivery
+
+**Situation report** (PDF, `dompdf` 3): totals against the previous period of equal length, channel and incident status, counties and top ten districts, categories, rising and falling districts, response times, and alerts raised. Figures come from the same services as the screens. With no dates it covers the 30 days up to the last refresh. Remote loading, scripts and embedded PHP are switched off in the PDF engine.
+
+**On demand:** `POST v5/reports/exports {format: "pdf", filters}`, for anyone with `Access analysis`.
+
+**Schedules** (`v5/reports/schedules`, `Manage reports`): weekly (Monday to Sunday, sent Monday) or monthly (calendar month, sent on the 1st) at a chosen UTC hour, as PDF, Excel or CSV, to up to 20 addresses. `reporting:run-schedules` runs from cron every 15 minutes. One send per schedule and period; failed addresses are retried up to 3 times, 10 minutes apart, then the creator is emailed. The report uses the creator's county scope at send time; if the creator loses access the schedule is paused. Resuming a paused schedule does not send what was missed. "Sent" means the mail server accepted it.
+
+**Appearance** (`v5/reports/branding`): organisation, title, colour, footer and logo (PNG/JPEG, 500 KB). The logo is stored in `storage/app/reports`.
+

@@ -54,3 +54,15 @@ $router->post('v5/reports/alerts/recipients', 'AlertSettingsController@storeReci
 $router->put('v5/reports/alerts/recipients/{id}', 'AlertSettingsController@updateRecipient')->middleware('auth:api');
 $router->delete('v5/reports/alerts/recipients/{id}', 'AlertSettingsController@destroyRecipient')->middleware('auth:api');
 $router->post('v5/reports/alerts/recipients/{id}/test', 'AlertSettingsController@test')->middleware('auth:api');
+
+// Phase 6: PDF branding and scheduled reports (Manage reports).
+$router->get('v5/reports/branding', 'BrandingController@show')->middleware('auth:api');
+$router->put('v5/reports/branding', 'BrandingController@update')->middleware('auth:api');
+$router->post('v5/reports/branding/logo', 'BrandingController@storeLogo')->middleware('auth:api');
+$router->delete('v5/reports/branding/logo', 'BrandingController@destroyLogo')->middleware('auth:api');
+$router->get('v5/reports/schedules', 'ScheduleController@index')->middleware('auth:api');
+$router->post('v5/reports/schedules', 'ScheduleController@store')->middleware('auth:api');
+$router->put('v5/reports/schedules/{id}', 'ScheduleController@update')->middleware('auth:api');
+$router->delete('v5/reports/schedules/{id}', 'ScheduleController@destroy')->middleware('auth:api');
+$router->post('v5/reports/schedules/{id}/run', 'ScheduleController@run')->middleware('auth:api');
+$router->get('v5/reports/schedules/{id}/sends', 'ScheduleController@sends')->middleware('auth:api');
